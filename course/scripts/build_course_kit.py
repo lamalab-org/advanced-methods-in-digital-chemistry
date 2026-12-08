@@ -3,7 +3,8 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parents[1]
-stems = ("00-getting-started", "02-calibration-lab", "03-mof-uptake", "model-selection")
+stems = ("00-getting-started", "02-calibration-lab", "03-mof-uptake", "model-selection",
+         "kernel-extrapolation")
 files = ["pyproject.toml", ".python-version", "uv.lock", "requirements.txt",
          "scripts/check_environment.py"]
 for stem in stems:
@@ -34,6 +35,7 @@ In the browser, choose a file in notebooks/:
     02-calibration-lab.py   fitting a calibration curve
     03-mof-uptake.py        predicting simulated MOF gas uptake
     model-selection.py     bias, variance, regularisation, cross-validation
+    kernel-extrapolation.py   kernels and predictions outside the data
 
 To open a particular notebook directly, for example:
 

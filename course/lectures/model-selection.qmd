@@ -62,7 +62,7 @@ The expectations over $\mathcal D$ refer to repeating the training-data collecti
 
 </details>
 
-In the notebook, hold the penalty at zero and compare degrees 1, 5, and 9. Inspect the individual curves before the average. Which procedure misses the well repeatedly? Which changes most when the observations change? The displayed bias and variance are estimated from a finite number of simulated datasets. We can compare them with the reference energy in this simulation; ordinary cross-validation does not reveal the true function or separately identify these terms.
+In the notebook, hold the penalty at zero and compare degrees 1, 5, and 15. Inspect the individual curves before the average. Which procedure misses the well repeatedly? Which changes most when the observations change? The displayed bias and variance are estimated from a finite number of simulated datasets. We can compare them with the reference energy in this simulation; ordinary cross-validation does not reveal the true function or separately identify these terms.
 
 ## What does regularisation add? {#regularisation}
 
@@ -77,7 +77,7 @@ This squared-coefficient penalty is **ridge regularisation**. The intercept is n
 
 The penalty supplies no new observations. It may reduce variation between fitted curves while introducing more bias. Too much can suppress a useful relationship. Also, coefficient size depends on the representation and scale of the inputs. The notebook therefore standardises the polynomial features using each training set. Its library minimises a *sum* of squared errors, so we pass `alpha = n_train * penalty`, where `penalty` holds our value of $\lambda$, to match the mean-error convention above.
 
-Hold degree 9 fixed and increase $\lambda$. Predict what will happen before moving the control. Do the curves become less sensitive to the noise? Does their average still follow the mean response? Later we will compare this explicit penalty with weight decay and early stopping in neural networks. They require validation choices too; none is a guarantee against overfitting.
+Hold degree 15 fixed and increase $\lambda$. Predict what will happen before moving the control. Do the curves become less sensitive to the noise? Does their average still follow the mean response? Later we will compare this explicit penalty with weight decay and early stopping in neural networks. They require validation choices too; none is a guarantee against overfitting.
 
 ## Why not choose using one validation set? {#why-cross-validation}
 
@@ -128,15 +128,17 @@ uv sync --locked
 uv run --locked marimo edit notebooks/model-selection.py --headless
 ```
 
-The [recorded preview](../notebooks/previews/model-selection.html) shows the default calculation if you cannot run the notebook. Its controls do not recompute results. The notebook has two separate simulations: 80 sets of 18 noisy energy values at fixed separations for bias and variance, then 60 independent development observations for cross-validation. Each added error has standard deviation 0.06 in reduced energy units. It does not report a final test score.
+The [recorded preview](../notebooks/previews/model-selection.html) shows the default calculation if you cannot run the notebook. Its controls do not recompute results. The notebook has two separate simulations: 80 sets of 18 noisy energy values at fixed separations for bias and variance, then 60 independent development observations for cross-validation. Each added error has standard deviation 0.06 in reduced energy units. Every comparison also shows a constant baseline, the mean of the training energies. The selected procedure is not given a final test score; instead, a separate frozen example model shows how much a test score changes with the test sample and its size.
 
 For numerical convenience, we express the polynomial in $z=(s-1.4)/0.4$, which maps the stated interval onto $[-1,1]$. This is a fixed coordinate choice. We then standardise the polynomial features using only the training observations of each fit. The penalty acts on the coefficients of these standardised features. Changing the representation can therefore change what a particular penalty strength prefers.
 
-1. Compare degrees 1, 5, and 9 without a penalty. Explain the difference between a persistent mismatch and variation between fits.
-2. Keep degree 9 fixed and change only the penalty. Record a setting that changes the spread and explain what else changed.
+1. Compare degrees 1, 5, and 15 without a penalty. Explain the difference between a persistent mismatch and variation between fits.
+2. Keep degree 15 fixed and change only the penalty. Record a setting that changes the spread and explain what else changed.
 3. Follow one observation through the five folds. Identify which fits may use its target and which must predict it without fitting to it.
 4. Compare the candidate settings. Change the fold assignment once and inspect whether the ranking changes. Both comparisons are development work; do not keep changing the split until a preferred model wins.
 5. Propose an evaluation for a chemical question from your project. State what must be kept together and what evidence is still missing.
+
+The second practical, `notebooks/kernel-extrapolation.py`, fits a kernel model to the same potential and asks what happens outside the sampled separations ([recorded preview](../notebooks/previews/kernel-extrapolation.html)). The [9 December class page](../sessions/2026-12-09.qmd) lists the tasks for both notebooks.
 
 ## What can we conclude? {#exit-question}
 

@@ -16,7 +16,7 @@ uv run --locked python scripts/check_environment.py
 uv run --locked marimo edit notebooks/00-getting-started.py --headless
 ```
 
-Open the complete local URL printed by marimo in your browser. The command opens `notebooks/00-getting-started.py`. For lecture 2, stop the server with Ctrl+C and replace the filename in the command with `notebooks/02-calibration-lab.py`. The course uses Python 3.12. `pyproject.toml` declares dependencies and `uv.lock` pins the environment. The downloadable `downloads/course-kit.zip` contains the shared environment, all four notebooks and previews, MOF data, and the terminal exercise.
+Open the complete local URL printed by marimo in your browser. The command opens `notebooks/00-getting-started.py`. For lecture 2, stop the server with Ctrl+C and replace the filename in the command with `notebooks/02-calibration-lab.py`. The course uses Python 3.12. `pyproject.toml` declares dependencies and `uv.lock` pins the environment. The downloadable `downloads/course-kit.zip` contains the shared environment, all five notebooks and previews, MOF data, and the terminal exercise.
 
 For the MOF practical, use the same environment:
 
@@ -27,7 +27,7 @@ uv run --locked marimo edit notebooks/03-mof-uptake.py --headless
 
 Open `notebooks/03-mof-uptake.py`. The data are simulated CO₂ uptakes, with eight geometric descriptors. Source revision, units, subset hashes, and the original MolSim MIT notice are in `data/mof-uptake/`. The same course kit contains this notebook, data, and locked environment. No Kaggle account or GPU is needed.
 
-The notebooks are Python source files; `notebooks/previews/` holds HTML exports with code and recorded results. The previews cannot recompute results and load marimo display assets from a CDN, so opening them requires an internet connection. Save student edits under a new notebook filename. The locked environment and all four notebooks have been checked on an Apple Silicon Mac. WSL/Ubuntu installation and Jan–Blablador access still need a classroom device pilot.
+The notebooks are Python source files; `notebooks/previews/` holds HTML exports with code and recorded results. The previews cannot recompute results and load marimo display assets from a CDN, so opening them requires an internet connection. Save student edits under a new notebook filename. The locked environment and all five notebooks have been checked on an Apple Silicon Mac. WSL/Ubuntu installation and Jan–Blablador access still need a classroom device pilot.
 
 ## Model-selection practical
 
@@ -47,7 +47,7 @@ The guide includes a named Codex CLI profile for Blablador, based on Jülich's g
 - Edit the marimo notebooks directly in `notebooks/*.py`. `scripts/build_calibration.py` regenerates only the independent browser activity and its shared data.
 - `scripts/build_mof_lab.py` checks the supplied data hash. Its optional `--source PATH_TO_ML_MOLSIM` argument rebuilds the subset from the pinned upstream revision. It does not overwrite the notebook.
 - Check notebook structure with `uv run --locked marimo check notebooks/*.py`. Execute and refresh the recorded HTML previews with `uv run --locked python scripts/build_notebook_previews.py`. This deliberately includes test results in the MOF preview; the live notebook waits for its test checkbox. Inspect the outputs and try the interactive controls before publishing. Refresh the MOF plot images under `assets/` if their underlying results change.
-- Rebuild the single course download after changing its inputs: `uv run --locked python scripts/build_course_kit.py`. It includes all four notebooks, their previews, data and notices, environment files, the check script, and only the four named terminal-exercise files.
+- Rebuild the single course download after changing its inputs: `uv run --locked python scripts/build_course_kit.py`. It includes all five notebooks, their previews, data and notices, environment files, the check script, and only the four named terminal-exercise files.
 - After an intentional dependency update, refresh the pinned fallback with `uv export --locked --format requirements-txt --no-hashes --no-dev --no-emit-project --output-file requirements.txt`.
 
 Build and validate from this directory:

@@ -22,13 +22,18 @@ def _(mo):
     mo.md(r"""
     # How should we choose a model?
 
-    We want to explain **why** a fit changes, then choose its settings using
-    observations excluded from that fit. First compare underfitting, variation
-    across training datasets, and regularisation. Then trace five-fold
-    cross-validation. The smallest training error will not settle the choice.
+    A curve can pass close to the values we measured and still make poor
+    predictions at values we did not supply. We will first make that happen,
+    then ask how to choose between fits and how much an error estimate tells us.
+    Keep track of what changes in each experiment: the fitted model, the
+    observations used to evaluate it, or the population those observations describe.
 
-    We return to **fitting a Lennard–Jones potential**, an example from my
-    [MolSim lecture, p. 37](https://www.compchem.nl/wp-content/uploads/molsim2023/L09_Machine-Learning.pdf#page=37).
+    Allow **12 minutes** to compare fits, **8 minutes** to trace validation,
+    and **10 minutes** to examine a frozen model's test error. The expandable
+    calculations are there if you want to follow a detail; they are not extra
+    tasks to finish. Leave with an explanation of one comparison.
+
+    We will fit a **Lennard–Jones potential**.
     Two particles have a separation $r$ and an interaction energy $U$.
     Put $s=r/\sigma$ and express energy in units of $\epsilon$:
 
@@ -39,8 +44,7 @@ def _(mo):
     artificial noise. The equation itself is deterministic. We fit polynomials
     to these noisy values; we are not fitting $\sigma$ or $\epsilon$.
     Knowing the reference curve lets us examine errors we could not identify
-    from an ordinary dataset alone. This is a new implementation of the MolSim
-    teaching example, with generated data and no final test score.
+    from an ordinary dataset alone. These are generated teaching data. The selected model is not given a final test score; section 3 uses a separate frozen example to study evaluation.
     """)
     return
 
@@ -69,28 +73,30 @@ def _(FunctionTransformer, PolynomialFeatures, Ridge, StandardScaler, make_pipel
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1. Repeat the measurements, then repeat the fit
+    ## 1. Does a smaller training error help us predict?
 
-    We generate **80 datasets of 18 energy values**, at the same separations,
-    with independent Gaussian errors of standard deviation 0.06 in $U/\epsilon$.
-    Keep the penalty at zero and compare degrees 1, 5, and 9. Then hold degree 9
-    fixed and increase the penalty. Predict each change first.
+    Start with **18 noisy energy observations**. The first curve is fitted to
+    these points. Before revealing any new observations, compare degrees 1,
+    5, and 15 at zero penalty. Which would you choose, and what evidence is missing?
 
-    Bias concerns the average prediction relative to the reference energy.
-    Variance concerns how predictions differ between training datasets. The
-    curves, their average, and the error terms all use the same simulated runs.
-    We use powers of $z=(s-1.4)/0.4$ as features, then standardise each feature
-    within the fit. This fixed change of coordinate improves numerical
-    conditioning. The penalty refers to coefficients in this chosen representation.
+    Now reveal the validation observations. They were excluded from fitting.
+    Compare the fitted curve with the dashed training-mean baseline: what did using separation add?
+    Revisit the same three degrees. Did the smallest training error identify
+    the smallest validation error? Keep degree 15 fixed and increase the penalty.
+    Explain what you gave up and what you gained. A penalty is not automatically
+    helpful; make it very strong and inspect the result.
+
+    These validation scores may inform our choice, so they are development
+    evidence. They are not a final test of the chosen procedure.
     """)
     return
 
 
 @app.cell
 def _(mo):
-    degree_control = mo.ui.slider(1, 9, value=5, step=1, show_value=True, label="Degree")
+    degree_control = mo.ui.slider(1, 15, value=5, step=1, show_value=True, label="Degree")
     penalty_control = mo.ui.slider(
-        steps=[0.0, 0.0001, 0.001, 0.01, 0.1, 1.0],
+        steps=[0.0, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0],
         value=0.0, show_value=True, label="Penalty strength lambda",
     )
     mo.vstack([degree_control, penalty_control])
@@ -128,6 +134,74 @@ def _(degree_control, grid, reference_energy, new_model, noise_sd, np,
 
 
 @app.cell
+def _(mo):
+    reveal_validation = mo.ui.checkbox(value=False, label="Reveal observations excluded from fitting")
+    reveal_validation
+    return (reveal_validation,)
+
+
+@app.cell
+def _(degree_control, penalty_control, repeated_x, repeated_y, new_model,
+      reference_energy, noise_sd, np, plt, mo, reveal_validation):
+    _fit = new_model(degree_control.value, penalty_control.value, len(repeated_x))
+    _fit.fit(repeated_x[:, None], repeated_y[0])
+    comparison_validation_x = np.linspace(1.015, 1.785, 24)
+    comparison_validation_y = reference_energy(comparison_validation_x) + np.random.default_rng(2027).normal(0, noise_sd, 24)
+    _train_predictions = _fit.predict(repeated_x[:, None])
+    _validation_predictions = _fit.predict(comparison_validation_x[:, None])
+    comparison_training_mse = float(np.mean((_train_predictions-repeated_y[0])**2))
+    comparison_validation_mse = float(np.mean((_validation_predictions-comparison_validation_y)**2))
+    _baseline_mean = float(np.mean(repeated_y[0]))
+    _baseline_validation_mse = float(np.mean((_baseline_mean-comparison_validation_y)**2))
+    _grid = np.linspace(1., 1.8, 151)
+    _fig, _axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True, sharey=True)
+    for _ax in _axes:
+        _ax.plot(_grid, _fit.predict(_grid[:, None]), color="#842c43", lw=2, label="Fitted curve")
+        _ax.axhline(_baseline_mean, color="#186d74", ls="--", lw=1.6, label="Training-mean baseline")
+        _ax.set(xlabel="Separation s", ylim=(-1.3, .5))
+    _axes[0].legend(fontsize=8, loc="lower right")
+    _axes[0].scatter(repeated_x, repeated_y[0], color="#17252f", s=20)
+    _axes[0].set(ylabel="Energy u", title=f"Fitting observations: MSE {comparison_training_mse:.5f}")
+    if reveal_validation.value:
+        _axes[1].scatter(comparison_validation_x, comparison_validation_y, color="#186d74", s=20)
+        _axes[1].set_title(f"Excluded from fitting: MSE {comparison_validation_mse:.5f}")
+    else:
+        _axes[1].set_title("Same curve. How will it predict new observations?")
+        _axes[1].text(.5, .15, "Predict first; then reveal the points above.",
+                      transform=_axes[1].transAxes, ha="center", fontsize=9)
+    _fig.tight_layout(); plt.close(_fig)
+    _rows = []
+    for _i in range(3):
+        _gap = _train_predictions[_i]-repeated_y[0, _i]
+        _rows.append(f"| {_train_predictions[_i]:.4f} | {repeated_y[0, _i]:.4f} | {_gap:.4f} | {_gap**2:.5f} |")
+    _calculation = mo.md(r"""
+    At a fixed input, compare the height of the predicted curve with the dot.
+    Here we use prediction minus observation as the residual:
+
+    $$e_i=f(s_i)-u_i,\qquad \widehat R_{\mathrm{train}}(f)=\frac1n\sum_{i=1}^{n} e_i^2.$$
+
+    Squaring prevents positive and negative gaps from cancelling and gives
+    larger gaps more weight. Averaging uses one contribution per observed row.
+    Below are the first three contributions. The displayed training MSE uses
+    **all 18**, not just these three. Values in the table are rounded.
+
+    | Prediction | Observation | Gap | Squared gap |
+    |---:|---:|---:|---:|
+    """ + "\n".join(_rows))
+    _baseline_message = (
+        f"On the same validation observations: **training-mean baseline MSE {_baseline_validation_mse:.5f}**, "
+        f"fitted curve MSE {comparison_validation_mse:.5f}. The baseline ignores separation and uses only training targets. "
+        "Does the extra modelling improve on it? A useful linear or physical model can be a stronger reference."
+        if reveal_validation.value else
+        "The dashed line predicts the training mean at every separation. Before revealing validation, "
+        "predict whether using separation will improve on this baseline."
+    )
+    mo.vstack([_fig, mo.md(_baseline_message), mo.md("Complete one sentence: **The lower training error was misleading because …**"),
+               mo.accordion({"Optional: follow the residual calculation": _calculation})])
+    return comparison_training_mse, comparison_validation_mse, comparison_validation_x, comparison_validation_y
+
+
+@app.cell
 def _(average_prediction, bias_squared, degree_control, expected_error_estimate,
       grid, reference_energy, mo, noise_sd, np, penalty_control, plt,
       prediction_variance, predictions, training_errors):
@@ -146,7 +220,17 @@ def _(average_prediction, bias_squared, degree_control, expected_error_estimate,
     _axes[1].set(ylabel=r"Squared error in $U/\epsilon$", title="Average over the plotted input grid")
     _fig.tight_layout()
     plt.close(_fig)
-    mo.vstack([_fig, mo.md(f"""
+    _repeated_detail = mo.vstack([mo.md(r"""
+    We generated **80 training datasets**, each containing 18 values at the same
+    separations with fresh Gaussian noise of SD 0.06. Here we refit for every
+    dataset. The earlier comparison kept one fitted curve fixed and changed
+    the observations used to judge it. These are different experiments.
+
+    Bias concerns the mean prediction relative to the reference; variance
+    concerns the spread between refitted predictions. We combine powers of
+    $z=(s-1.4)/0.4$, then standardise each feature inside fitting. The penalty
+    refers to coefficients in that representation.
+    """), _fig, mo.md(f"""
     | Quantity | Value |
     |---|---:|
     | Average training MSE | {np.mean(training_errors):.6f} |
@@ -164,6 +248,7 @@ def _(average_prediction, bias_squared, degree_control, expected_error_estimate,
     noise. They do not establish accuracy for a real substance, for forces,
     or outside the fitted interval.
     """)])
+    mo.accordion({"Optional: refit on new training data — bias and variance": _repeated_detail})
     return
 
 
@@ -182,6 +267,12 @@ def _(mo):
     when may that observation's target enter fitting? Each candidate gets the
     same five splits. Changing the assignment is still development work; do
     not search for a split that makes a preferred model win.
+
+    After tracing one fold, make one small code change: find
+    `for _degree in (1, 5, 15):` and include degree 3 in that tuple.
+    Keep the folds fixed. Explain why this is a legitimate development
+    comparison, and why choosing by final test scores would be different.
+    Do this in place of trying further random seeds, not as another task.
     """)
     return
 
@@ -226,7 +317,7 @@ def _(KFold, development_x, fold_seed_control, np, plt):
 @app.cell
 def _(development_x, development_y, folds, new_model, np):
     cv_results = []
-    for _degree in (1, 2, 5, 9):
+    for _degree in (1, 5, 15):
         for _penalty in (0.0, 0.001, 0.01, 0.1):
             _errors = []
             for _train, _validation in folds:
@@ -243,13 +334,25 @@ def _(development_x, development_y, folds, new_model, np):
 
 
 @app.cell
-def _(chosen, cv_results, mo):
+def _(development_y, folds, np):
+    baseline_cv_errors = [float(np.mean((development_y[_v] - np.mean(development_y[_t]))**2))
+                          for _t, _v in folds]
+    return (baseline_cv_errors,)
+
+
+@app.cell
+def _(chosen, cv_results, baseline_cv_errors, mo, np):
     mo.vstack([mo.ui.table(cv_results, selection=None), mo.md(f"""
     The smallest mean validation MSE is **{chosen['Mean MSE']:.6f}**, for degree
     **{chosen['Degree']}** and lambda **{chosen['Lambda']:g}**. We used these scores
     to select the setting. They are not an untouched final evaluation of it.
     Each fold contains 12 validation rows and 48 training rows. Their equal
     sizes justify taking the unweighted mean of the five MSEs.
+
+    A constant baseline predicts the **training-fold mean energy** for every
+    validation observation. On these same folds its mean MSE is
+    **{np.mean(baseline_cv_errors):.6f}**. This tells us whether the more elaborate
+    fit improves on a simple prediction under the same evaluation.
 
     The folds share training data. The spread of their five scores is not
     automatically a confidence interval. Changing the seed reorganises the
@@ -268,7 +371,102 @@ def _(chosen, development_x, development_y, new_model):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3. What evidence is still missing?
+    ## 3. Freeze a model; change only its evaluation
+
+    A test error is **an average computed from a finite sample**, not the
+    population error itself:
+
+    $$\widehat R_S(f)=\frac{1}{m}\sum_{i=1}^{m}(f(s_i)-u_i)^2,
+    \qquad R_P(f)=\mathbb E_{(s,u)\sim P}[(f(s)-u)^2].$$
+
+    Here $S$ is the observed sample, $m$ its size, and $P$ the population we
+    want to describe. The next experiment uses a **separate, fixed degree-5
+    example model**. It does not evaluate the candidate selected above, and
+    none of these scores will select its settings.
+
+    Predict first: does a larger independent test sample improve the model,
+    or the precision of the estimate? Change the sample size, then the seed.
+    Finally try the short-distance population. Does this ask the same question?
+    """)
+    return
+
+
+@app.cell
+def _(new_model, repeated_x, repeated_y):
+    frozen_example = new_model(5, 0, len(repeated_x)).fit(repeated_x[:, None], repeated_y[0])
+    return (frozen_example,)
+
+
+@app.cell
+def _(mo):
+    evaluation_size = mo.ui.slider(steps=[20, 200], value=20, show_value=True, label="Independent test rows")
+    evaluation_seed = mo.ui.slider(0, 9, value=0, step=1, show_value=True, label="New test-sample seed")
+    evaluation_shift = mo.ui.checkbox(value=False, label="Evaluate short distances instead (0.90 to 1.00)")
+    mo.vstack([evaluation_size, evaluation_seed, evaluation_shift])
+    return evaluation_size, evaluation_seed, evaluation_shift
+
+
+@app.cell
+def _(evaluation_size, evaluation_seed, evaluation_shift, frozen_example, reference_energy, noise_sd, np):
+    evaluation_bounds = (.9, 1.) if evaluation_shift.value else (1., 1.8)
+    _lo, _hi = evaluation_bounds
+    _rng = np.random.default_rng(1400 + evaluation_size.value)
+    _sx = _rng.uniform(_lo, _hi, (1000, evaluation_size.value))
+    _sy = reference_energy(_sx) + _rng.normal(0, noise_sd, _sx.shape)
+    _predicted = frozen_example.predict(_sx.reshape(-1, 1)).reshape(_sx.shape)
+    simulated_test_scores = np.mean((_predicted-_sy)**2, axis=1)
+    # The simulation has a known generating function. Quadrature evaluates the
+    # expected squared prediction discrepancy; independent response noise adds
+    # its known variance. This is not a test score used to select a model.
+    _nodes, _weights = np.polynomial.legendre.leggauss(256)
+    _gx = (_hi+_lo)/2 + (_hi-_lo)/2*_nodes
+    reference_population_error = float(np.dot(_weights, (frozen_example.predict(_gx[:, None])-reference_energy(_gx))**2)/2 + noise_sd**2)
+    _fresh = np.random.default_rng(6000 + evaluation_seed.value)
+    evaluation_inputs = _fresh.uniform(_lo, _hi, evaluation_size.value)
+    _targets = reference_energy(evaluation_inputs) + _fresh.normal(0, noise_sd, evaluation_size.value)
+    evaluation_residuals = frozen_example.predict(evaluation_inputs[:, None]) - _targets
+    empirical_test_error = float(np.mean(evaluation_residuals**2))
+    return evaluation_bounds, simulated_test_scores, reference_population_error, evaluation_inputs, evaluation_residuals, empirical_test_error
+
+
+@app.cell
+def _(evaluation_bounds, evaluation_size, empirical_test_error, evaluation_inputs,
+      evaluation_residuals, simulated_test_scores, reference_population_error, mo, plt):
+    _fig, _axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    _axes[0].scatter(evaluation_inputs, evaluation_residuals, s=12, color="#842c43")
+    _axes[0].axhline(0, color="#52616b", lw=.8)
+    _axes[0].set(xlabel="Separation s", ylabel="Prediction minus observation", title="This independent test sample")
+    _axes[1].hist(simulated_test_scores, bins=32, color="#186d74", alpha=.8)
+    _axes[1].axvline(reference_population_error, color="#842c43", ls="--", label="Population average (known generator)")
+    _axes[1].axvline(empirical_test_error, color="#17252f", label="This sample's average")
+    _axes[1].set(xlabel="Empirical test MSE", ylabel="Number of samples", title="1,000 simulated independent test samples")
+    _axes[1].legend(fontsize=7)
+    _fig.tight_layout(); plt.close(_fig)
+    mo.vstack([_fig, mo.md(rf"""
+    This sample: $m={evaluation_size.value}$ and $\widehat R_S(f)={empirical_test_error:.5f}$.
+    Population average for separations uniform on {evaluation_bounds}: approximately
+    $R_P(f)={reference_population_error:.5f}$.
+
+    The histogram varies the **test sample**, holding the fitted model and
+    population fixed. Its spread is not the bias–variance experiment above,
+    where we changed the training data and refitted. More independent test
+    rows usually give a more precise estimate; they do not improve the predictor.
+    An individual larger sample need not be closer to the population average.
+
+    We can calculate the reference expectation only because this is a simulation
+    with a known generator. The histogram is not a confidence interval inferred
+    from one real test set. Re-running a real test until a favourable score appears
+    would turn it into selection data. Changing the population changes which
+    average we are estimating. A precise score in the old range does not establish
+    performance at short distances.
+    """)])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 4. What evidence is still missing?
 
     We refitted the chosen procedure on all 60 development observations. We
     have **not evaluated this refit on a final test set**. That would require
@@ -284,6 +482,33 @@ def _(mo):
     If you use an assistant, ask it to trace one fold's inputs to the scaler,
     model, and score. Check the indexing yourself. A function named
     `cross_validate` would not establish that the split answers our chemical question.
+
+    Before leaving, diagnose one claim:
+
+    - “I scaled all the rows before splitting. Scaling does not use the target,
+      so it cannot leak information.”
+    - “I tried ten seeds and reported the best test result.”
+    - “I used the test score to decide how many neural-network layers to use,
+      but no test rows went into fitting. The test is therefore independent.”
+    - “98 of my 100 reactions failed. Predicting failure for every reaction
+      gave 98% accuracy, so the model is useful for finding successes.”
+
+    Name the problem and a concrete repair. Use the accompanying
+    **Before trusting a score** handout for the fuller project checklist.
+
+    Architecture, descriptors, training duration, and model family are choices
+    too. If the test result guides them, information reaches the model through
+    us. Use validation for these choices. Once a test has influenced development,
+    its score no longer supplies an untouched assessment; a frozen procedure
+    needs independent evaluation. Renaming the data does not restore independence.
+
+    Now transfer the argument to chemistry. A colleague wants to predict
+    **computed CO₂ uptake at 298 K and 16 bar for a new family of porous
+    materials**. Propose the available inputs, what must be held out, and a
+    simple baseline under the same split and metric. What would a low error
+    establish, and what would remain untested experimentally? A random row
+    split is not automatically a test of a new family; first define what a
+    family means for this intended use.
 
     **Leave with:** one justified choice, one limitation of its evaluation,
     and one check you would use in your project. See the course notes for

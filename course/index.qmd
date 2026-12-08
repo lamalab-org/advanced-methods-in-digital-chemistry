@@ -5,15 +5,13 @@ toc: false
 
 Scientific questions, small models, and the evidence behind predictions. A practical course for master's students in chemistry, taught by Kevin Maik Jablonka.
 
-## Next class: 11 November
+## Next class: 9 December
 
-**12:10–16:00.** We start with our first Python notebook, then work through a machine-learning lecture on training, kernels, standardisation, and testing. The MOF notebook is available throughout, with time to work together in class and continue on 2 December. Bring your laptop, charger, and any setup questions.
+**12:00–16:00.** How do we choose a model, and what can its test error tell us? We fit, compare and assess models of an interaction energy, then ask what happens outside the observations, how neural networks learn features, and how language models predict text. Two short notebook practicals in pairs. Bring your laptop and charger. The room will be confirmed by email.
 
-{{< include _includes/2026-11-11-room.qmd >}}
+**[Open the class page](sessions/2026-12-09.qmd)** · [Slides (PDF)](downloads/9-december-statistical-learning.pdf) · [Course kit](downloads/course-kit.zip)
 
-**[Open the class page](sessions/2026-11-11.qmd)** · [Prepare your environment](setup.qmd)
-
-[Recorded summary on Loom](https://www.loom.com/share/2f2f0c13db964d699a33071786904697)
+Earlier: [11 November class page](sessions/2026-11-11.qmd) · [Recorded summary on Loom](https://www.loom.com/share/2f2f0c13db964d699a33071786904697)
 
 ## Teaching and support in 2026
 
