@@ -1,0 +1,64 @@
+---
+title: "9 December: choosing and trusting a model"
+toc: false
+---
+
+**Wednesday, 9 December 2026 · 12:00–16:00** · The room will be confirmed by email.
+
+How do we choose between models, and what does a test error actually tell us? We continue with the interaction-energy example, then ask what a model can claim for cases unlike any observation, how neural networks learn their own features, and how a language model predicts text. Two short practicals in pairs turn each part into a decision you make yourself.
+
+## Before class
+
+- Download the **[slides (PDF)](../downloads/9-december-statistical-learning.pdf)**. Most pages state their takeaway in one line, and the footer shows which step of the modelling workflow it belongs to.
+- Download and extract the updated **[course kit](../downloads/course-kit.zip)** again: it now contains both practical notebooks. In the extracted `digital-chemistry-course` folder, run `uv sync --locked` once.
+- Optional: keep the two-page [Before trusting a score](../downloads/before-trusting-a-score.pdf) beside your project ideas.
+
+## Plan for the day
+
+| Time | What we will do |
+|---|---|
+| 12:00–12:10 | Where we are: the steps from a question to a claim |
+| 12:10–12:50 | Fitting choices, bias and variance, regularisation, baselines, and cross-validation |
+| 12:50–13:20 | **Practical 1:** choose a model and explain the choice |
+| 13:20–13:35 | A test error is an estimate |
+| 13:35–13:45 | Break |
+| 13:45–14:05 | New chemical cases: nearest neighbours, kernels, and extrapolation |
+| 14:05–14:30 | **Practical 2:** what happens outside the sampled data? |
+| 14:30–15:00 | Neural networks: learned features, log loss, and training |
+| 15:00–15:20 | Before trusting a score; planning an evaluation for a new chemical problem |
+| 15:20–15:40 | How a large language model predicts text |
+| 15:40–16:00 | Questions and feedback |
+
+The timing is a guide; we will adjust to questions and progress.
+
+## Practical 1: choose a model {#practical-1}
+
+From the extracted course folder:
+
+```bash
+uv run --locked marimo edit notebooks/model-selection.py --headless
+```
+
+Open the complete local URL printed in the terminal. Work in pairs and predict before you change a control.
+
+1. Compare polynomial degrees 1, 5, and 15. Predict, then reveal the observations excluded from fitting. Keep degree 15 and vary the penalty.
+2. Trace one cross-validation fold, compare against the constant baseline, and justify the selected setting.
+3. Use the separate frozen example model: compare 20 with 200 test observations, change the sample seed, then try the short-distance population. Which change affects the model, the estimate, or the question?
+
+The [model-selection notes](../lectures/model-selection.qmd) explain the ideas in more detail. [Recorded preview](../notebooks/previews/model-selection.html) if you cannot run the notebook.
+
+## Practical 2: what happens outside the data? {#practical-2}
+
+```bash
+uv run --locked marimo edit notebooks/kernel-extrapolation.py --headless
+```
+
+1. Move the query from the sampled interval into the missing short-distance region. Which observations are similar to it?
+2. Change the kernel length scale. Then add one observation at s = 0.90.
+3. Compare with the fitted physical basis. Which change supplied new evidence, and which a different assumption?
+
+[Recorded preview](../notebooks/previews/kernel-extrapolation.html)
+
+## Project ideas and feedback
+
+Keep the shared project-ideas document open, and add one question your own data could answer. Before leaving, **please give me feedback**: what was clear, what was confusing, and how did the pace feel? Tell me in class or by email.
