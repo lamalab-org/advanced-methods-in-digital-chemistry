@@ -112,7 +112,7 @@ Ordering candidates for a purpose, such as deciding which molecules to test firs
 
 ### Loss and objective {#loss}
 
-A **loss** assigns a cost to a prediction error. An **objective** is the quantity a fitting or optimisation procedure tries to minimise or maximise. Our training objective averages squared prediction errors. Other objectives can include penalties or several competing aims. See the [worked calculation](lectures/02-learning-from-data.qmd#turning-a-discrepancy-into-an-objective).
+A **loss** assigns a cost to a prediction error. An **objective** is the quantity a fitting or optimisation procedure tries to minimise or maximise. Our training objective averages squared prediction errors. Other objectives can include penalties or several competing aims. See the [worked calculation](lectures/02-learning-from-data.qmd#turning-a-discrepancy-into-an-objective). When a [classifier](#classification) outputs probabilities, the **log loss** (or cross-entropy) is $-\log p$, where $p$ is the probability given to the observed class. Unlike accuracy, it separates a hesitant correct answer from a confident one, and a confident wrong answer costs most.
 
 ### Residual, MSE, MAE, and RMSE {#error-measures}
 
@@ -228,11 +228,11 @@ A model built from connected computational units, often arranged in layers. Each
 
 ### Kernel ridge regression (KRR) {#kernel-ridge}
 
-A regression method that combines similarities to training examples with fitted coefficients and regularisation. A **kernel** specifies the similarity calculation. The Gaussian kernel in our MOF practical uses distances between feature vectors; its setting $\gamma$ controls how quickly similarity decreases with distance, while $\alpha$ controls regularisation. This use of “kernel” differs from the Jupyter process that executes code. [scikit-learn's introduction](https://scikit-learn.org/stable/modules/kernel_ridge.html)
+A regression method that combines similarities to training examples with fitted coefficients and regularisation. A **kernel** specifies the similarity calculation. The Gaussian kernel in our MOF practical uses distances between feature vectors; its setting $\gamma$ controls how quickly similarity decreases with distance, while $\alpha$ controls regularisation. For molecules, the similarity can instead compare [fingerprints](#fingerprint), for example with the Tanimoto coefficient; choosing that similarity is a modelling decision. This use of “kernel” differs from the Jupyter process that executes code. [scikit-learn's introduction](https://scikit-learn.org/stable/modules/kernel_ridge.html)
 
 ### Convolution and attention {#network-operations}
 
-**Convolution** applies a shared filter across parts of an input, such as neighbouring pixels in an image. **Attention** combines representations with weights that depend on their relevance to one another. A **Transformer** is a network architecture built around attention. These are operations and architectures, rather than separate scientific tasks. See the [historical examples](lectures/01-ai-and-science.qmd#a-selective-history-six-stops-and-a-coda).
+**Convolution** applies a shared filter across parts of an input, such as neighbouring pixels in an image. **Attention** combines representations with weights that depend on their relevance to one another. Each weight is a normalised similarity between a *query* vector for one token and a *key* vector for another. Attention therefore resembles a [kernel](#kernel-ridge) prediction in learned coordinates, with the tokens in the context playing the role of the training examples. [Dive into Deep Learning](https://d2l.ai/chapter_attention/queries-keys-values.html) develops this connection. A **Transformer** is a network architecture built around attention. These are operations and architectures, rather than separate scientific tasks. See the [historical examples](lectures/01-ai-and-science.qmd#a-selective-history-six-stops-and-a-coda).
 
 ### Symbolic and connectionist {#symbolic-connectionist}
 
@@ -276,7 +276,7 @@ A **surrogate** is a model used as a cheaper substitute for an expensive experim
 
 ### Large language model (LLM) and text token {#llm}
 
-An **LLM** is a model trained on large amounts of text to model and generate language. It processes **tokens**: pieces of encoded input that may correspond to words, word fragments, or punctuation. A text token is different from the access token used to connect Jan to Blablador.
+An **LLM** is a model trained on large amounts of text to model and generate language. It processes **tokens**: pieces of encoded input that may correspond to words, word fragments, or punctuation. Pretraining predicts the next token: a [classification](#classification) over the vocabulary, scored with the [log loss](#loss). A text token is different from the access token used to connect Jan to Blablador.
 
 ## Computing and the course tools
 
