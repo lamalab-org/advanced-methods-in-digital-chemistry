@@ -3,7 +3,7 @@ title: "9 December: choosing and trusting a model"
 toc: false
 ---
 
-**Wednesday, 9 December 2026 · 12:00–16:00** · The room will be confirmed by email.
+**Wednesday, 9 December 2026 · 12:00–16:00 · CEEC II, ground floor**
 
 How do we choose between models, and what does a test error actually tell us? We continue with the interaction-energy example, then ask what a model can claim for cases unlike any observation, how neural networks learn their own features, and how a language model predicts text. Two short practicals in pairs turn each part into a decision you make yourself.
 
