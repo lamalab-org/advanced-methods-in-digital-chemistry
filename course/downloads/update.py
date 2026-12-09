@@ -43,8 +43,22 @@ def download(url: str) -> bytes:
             sys.exit(f"Could not download the course kit ({error}). Check your internet connection.")
 
 
-def new_name(path: Path) -> Path:
-    return path.with_name(f"{path.stem}-new{path.suffix}")
+def copy_name(path: Path, content: bytes, old_versions: set) -> Path | None:
+    """Where to save the new version beside a file the student changed.
+
+    Returns None if an identical copy is already there. Never overwrites a copy the student has
+    worked in: then it picks the next free name (-new2, -new3, ...).
+    """
+    for n in range(1, 100):
+        copy = path.with_name(f"{path.stem}-new{'' if n == 1 else n}{path.suffix}")
+        if not copy.exists():
+            return copy
+        current = sha256(copy.read_bytes())
+        if current == sha256(content):
+            return None
+        if current in old_versions:  # an older -new copy nobody edited
+            return copy
+    sys.exit(f"Too many copies of {path}; tidy up the -new files and run again.")
 
 
 def main() -> None:
@@ -77,9 +91,10 @@ def main() -> None:
             target.write_bytes(content)
             updated.append(path)
         else:
-            copy = new_name(target)
-            copy.write_bytes(content)
-            kept.append((path, copy.relative_to(root)))
+            copy = copy_name(target, content, published.get(path, set()))
+            if copy is not None:
+                copy.write_bytes(content)
+                kept.append((path, copy.relative_to(root)))
     (root / MANIFEST).write_bytes(kit.read(PREFIX + MANIFEST))
 
     print(f"Course kit of {manifest['date']}.")
