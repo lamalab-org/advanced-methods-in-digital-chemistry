@@ -5,6 +5,10 @@ toc: false
 
 **Wednesday, 9 December 2026 · 12:00–16:00 · CEEC II, ground floor**
 
+::: {.callout-important appearance="simple" icon=false}
+## For the practical: [download the course kit](../downloads/course-kit.zip)
+:::
+
 How do we choose between models, and what does a test error actually tell us? We follow one complete project, as in the MolSim lecture: describing a metal–organic framework with numbers, setting a test set aside, comparing with a baseline, fitting and regularising, telling parameters from hyperparameters, choosing hyperparameters by cross-validation instead of on the test set, kernel ridge regression, and asking which descriptors a model uses. After the break you run the whole workflow yourself on 17,379 MOFs.
 
 ## Before class
