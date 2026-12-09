@@ -24,7 +24,7 @@ How do we choose between models, and what does a test error actually tell us? We
 | 13:56–14:10 | Which descriptors does the model use? Many descriptors; the whole workflow in a few lines of code |
 | 14:10–14:20 | Break: open the practical notebook |
 | 14:20–15:40 | **Practical in pairs:** predict CO₂ uptake in MOFs |
-| 15:40–16:00 | What the practical showed; planning an evaluation for a new chemical problem; feedback |
+| 15:40–16:00 | What the practical showed; checking AI-written code; planning an evaluation for a new chemical problem; feedback |
 
 The timing is a guide; we will adjust to questions and progress. Neural networks and language models open the next meeting.
 
