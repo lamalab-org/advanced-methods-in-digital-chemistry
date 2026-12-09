@@ -9,7 +9,7 @@ How do we choose between models, and what does a test error actually tell us? We
 
 ## Before class
 
-- Download the **[slides (PDF)](../downloads/9-december-statistical-learning.pdf)**. Most pages state their takeaway in one line, and the footer shows which step of the modelling workflow it belongs to.
+- Download the **[slides (PDF)](../downloads/9-december-statistical-learning.pdf)**. Each page title states its main point, and the footer shows which step of the modelling workflow it belongs to.
 - Download and extract the updated **[course kit](../downloads/course-kit.zip)** again: it now contains the MOF practical and its data. In the extracted `digital-chemistry-course` folder, run `uv sync --locked` once.
 - Optional: keep the two-page [Before trusting a score](../downloads/before-trusting-a-score.pdf) beside your project ideas.
 
