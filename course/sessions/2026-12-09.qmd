@@ -11,6 +11,7 @@ How do we choose between models, and what does a test error actually tell us? We
 
 - Download the **[slides (PDF)](../downloads/9-december-statistical-learning.pdf)**. Each page title states its main point, and the footer shows which step of the modelling workflow it belongs to.
 - Download and extract the updated **[course kit](../downloads/course-kit.zip)** again: it now contains the MOF practical and its data. In the extracted `digital-chemistry-course` folder, run `uv sync --locked` once.
+- **On Windows:** work in **Ubuntu** (WSL 2), not in PowerShell. Copy the new `digital-chemistry-course` folder into your Linux home folder as on the [setup page](../setup.qmd#get-the-supplied-project) (`cd ~`, then `explorer.exe .`) and let it replace the existing files; notebooks you saved under new names stay. Then run `cd ~/digital-chemistry-course` and `uv sync --locked` in Ubuntu, and open the printed URL in your Windows browser.
 - Optional: keep the two-page [Before trusting a score](../downloads/before-trusting-a-score.pdf) beside your project ideas.
 
 ## Plan for the day
