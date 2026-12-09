@@ -255,7 +255,7 @@ uv --version
 
 ### 2. Get the supplied project {#get-the-supplied-project}
 
-Download and extract the [course kit](downloads/course-kit.zip). The `digital-chemistry-course` folder contains `pyproject.toml`, `uv.lock`, all six notebooks, recorded previews, the MOF data, and a short check script. Use this same folder for later classes.
+Download and extract the [course kit](downloads/course-kit.zip). The `digital-chemistry-course` folder contains `pyproject.toml`, `uv.lock`, all six notebooks, recorded previews, the MOF data, and a short check script. You download it only once: use this same folder for all later classes and [get new material with one command](#update-the-kit).
 
 **Windows with WSL:** extract the ZIP using Windows File Explorer. Then, in Ubuntu, open your Linux home folder in File Explorer:
 
@@ -337,6 +337,29 @@ Before moving on, answer these in your own words:
 3. In automatic mode, marimo reruns the dependent prediction cell. If automatic execution is disabled, it marks dependent cells as needing to run. Either way, the notebook file and installed packages are separate from the running calculation.
 
 </details>
+
+## Get new notebooks and data {#update-the-kit}
+
+When new material is published, you do not need to download the kit again. In your course folder (in **Ubuntu** on Windows), run:
+
+```bash
+cd ~/digital-chemistry-course
+uv run update.py
+```
+
+On macOS or Linux, `cd` into your course folder instead. The command downloads the latest kit and
+
+- adds new notebooks and data,
+- replaces every file you have not changed,
+- keeps every file you have changed, and saves the new version beside it with `-new` in its name, for example `notebooks/molsim-ml-new.py`.
+
+Nothing is deleted. Notebooks you saved under your own names are never touched.
+
+**Kit downloaded before 10 December?** It does not contain `update.py` yet. Run this once, in the same folder; afterwards `uv run update.py` works:
+
+```bash
+uv run https://lamalab-org.github.io/advanced-methods-in-digital-chemistry/downloads/update.py
+```
 
 ## Optional: work in VS Code {#vs-code}
 
