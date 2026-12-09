@@ -20,7 +20,7 @@ How do we choose between models, and what does a test error actually tell us? We
 |---|---|
 | 12:00–12:13 | Where we are; what makes a descriptor good; describing a MOF |
 | 12:13–12:47 | The data as a table; setting a test set aside; residuals and mean squared error; fitting, training error versus error on new data, bias and variance, regularisation |
-| 12:47–13:26 | Parameters and hyperparameters; why the test set cannot choose; cross-validation; comparing with a baseline, with a short demonstration; a test error is an estimate |
+| 12:47–13:26 | Parameters and hyperparameters; why the test set cannot choose; cross-validation; comparing with a baseline; predicting which setting cross-validation chooses; a test error is an estimate |
 | 13:26–13:56 | Predicting from similarity: nearest neighbours, kernels, kernel ridge regression, extrapolation |
 | 13:56–14:10 | Which descriptors does the model use? Many descriptors; the whole workflow in a few lines of code |
 | 14:10–14:20 | Break: open the practical notebook |
@@ -45,9 +45,9 @@ Open the complete local URL printed in the terminal. Work in pairs. The notebook
 
 Complete each `# fillme`. A cell that is waiting names the exercise to complete first. The searches start with a button. Keep the training set at or below 5,000 MOFs: kernel ridge regression stores a matrix with one row and one column per training material.
 
-## Demonstrations to repeat after class
+## Notebooks to explore after class
 
-The two short demonstrations from the lecture are notebooks you can run yourself. Each now ends with an optional coding exercise.
+The Lennard–Jones examples from the lecture are notebooks you can run and change yourself. Each ends with an optional coding exercise.
 
 ```bash
 uv run --locked marimo edit notebooks/model-selection.py --headless
