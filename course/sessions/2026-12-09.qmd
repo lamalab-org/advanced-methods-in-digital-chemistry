@@ -67,4 +67,4 @@ Move the query outside the data, change the length scale, add an observation, co
 
 ## Project ideas and feedback
 
-Keep the shared project-ideas document open, and add one question your own data could answer. Before leaving, **please give me feedback**: what was clear, what was confusing, and how did the pace feel? Tell me in class or by email.
+Keep one question in mind during the day: something you would like to predict or understand, ideally with data you have. At the end, write it into the project-ideas sheet with four short answers: what you would predict from which inputs, what must be new for the model, which simple baseline it must beat, and what you would check first. A rough idea is enough; **we discuss the ideas tomorrow**. Before leaving, **please give me feedback**: what was clear, what was confusing, and how did the pace feel? Tell me in class or by email.
