@@ -43,7 +43,6 @@ def _():
         check_random_state,
         check_scoring,
         json,
-        mean_absolute_error,
         mo,
         np,
         pd,
@@ -53,12 +52,7 @@ def _():
 
 
 @app.cell
-def _(mo, np, pd, plt):
-    def wait_for(missing, message):
-        """Pause this cell, and the cells that use its results, until an exercise is complete."""
-        mo.stop(missing, mo.callout(mo.md(message), kind="warn"))
-
-
+def _(np, pd, plt):
     def parity_plot(res_train, res_test, title):
         """Parity plots, error histograms, and errors against the true value."""
         fig, axes = plt.subplots(3, 2, figsize=(10, 10), gridspec_kw={"height_ratios": [3, 1.4, 1.4]})
@@ -90,7 +84,7 @@ def _(mo, np, pd, plt):
                           **{f"test {k}": v for k, v in test.items()}}
         return pd.DataFrame(rows).T.round(3)
 
-    return metrics_table, parity_plot, wait_for
+    return metrics_table, parity_plot
 
 
 @app.cell(hide_code=True)
@@ -113,8 +107,9 @@ def _(mo):
     for the training set and the test set.
 
     This exercise requires basic Python. You will be asked to complete code wherever you see
-    **`# fillme`**. Until an exercise is complete, the cells that depend on it pause and tell
-    you which exercise is missing. The [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html)
+    **`# fillme`**. Work from top to bottom: until an exercise is complete, the next cell that
+    uses it shows an error, and the cells after it say that an earlier cell raised an exception.
+    This is expected and disappears once you complete the exercise. The [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html)
     is a good reference. In a pandas dataframe `df`, select a column by name with `df[columnname]`.
 
     Adapted from Kevin Jablonka's [MolSim practical](https://github.com/kjappelbaum/ml_molsim)
@@ -320,10 +315,7 @@ def _(
     mo,
     target_binary,
     train_test_split,
-    wait_for,
 ):
-    wait_for(target_binary is None, "Complete **exercise 2.1** (`target_binary`) first.")
-    wait_for(TRAIN_SIZE is None or TEST_SIZE is None, "Complete **exercise 2.2** (`TRAIN_SIZE` and `TEST_SIZE`) first.")
     df_train, df_test = train_test_split(
         df,
         train_size=TRAIN_SIZE,
@@ -388,8 +380,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo, pd, pearson, spearman, wait_for):
-    wait_for(pearson is None or spearman is None, "Complete **exercise 3** (`pearson` and `spearman`) first.")
+def _(mo, pd, pearson, spearman):
     _table = pd.DataFrame({"Pearson": pearson, "Spearman": spearman})
     _order = _table["Spearman"].abs().sort_values(ascending=False).index
     mo.vstack([mo.md("Fifteen strongest Spearman correlations with the target (training set):"),
@@ -497,24 +488,7 @@ def _(mo):
 
 
 @app.cell
-def _(
-    FEATURES,
-    TARGET,
-    df_train,
-    dummyregressor_mean,
-    dummyregressor_median,
-    mean_absolute_error,
-    np,
-    wait_for,
-):
-    wait_for(dummyregressor_median is None or not hasattr(dummyregressor_median, "constant_"),
-             "Complete **exercise 4.1**: create and fit `dummyregressor_median`.")
-    _check = get_regression_metrics(dummyregressor_mean, df_train[FEATURES], df_train[TARGET])
-    wait_for(any(_value is None for _value in _check.values()), "Complete **exercise 4.2** (`get_regression_metrics`) first.")
-    _reference = mean_absolute_error(df_train[TARGET], dummyregressor_mean.predict(df_train[FEATURES]))
-    wait_for(not np.isclose(_check["mae"], _reference),
-             "`get_regression_metrics` returns an unexpected MAE. Check that you predict with `X` and compare with `y_true`.")
-
+def _(dummyregressor_mean, dummyregressor_median):
     dummy_regressors = [("mean", dummyregressor_mean), ("median", dummyregressor_median)]
     dummy_regressor_results_test = {}
     dummy_regressor_results_train = {}
@@ -535,10 +509,7 @@ def _(
     dummy_regressor_results_train,
     dummy_regressors,
     metrics_table,
-    wait_for,
 ):
-    wait_for(any(_v is None for _v in list(dummy_regressor_results_test.values()) + list(dummy_regressor_results_train.values())),
-             "Complete **exercise 4.3** first.")
     metrics_table(**{f"Dummy ({_n})": (dummy_regressor_results_train[_n], dummy_regressor_results_test[_n])
                      for _n, _ in dummy_regressors})
     return
@@ -570,12 +541,11 @@ def _(KernelRidge):
     krr = KernelRidge(kernel="rbf")
     # EXERCISE 5.1
     # fillme: krr.fit(...)
-    return (krr,)
+    return
 
 
 @app.cell
-def _(krr, wait_for):
-    wait_for(not hasattr(krr, "dual_coef_"), "Complete **exercise 5.1**: fit `krr` on the training set.")
+def _():
     # EXERCISE 5.2
     krr_results_train = None  # fillme: get_regression_metrics(...)
     krr_results_test = None  # fillme: get_regression_metrics(...)
@@ -589,9 +559,7 @@ def _(
     krr_results_test,
     krr_results_train,
     metrics_table,
-    wait_for,
 ):
-    wait_for(krr_results_train is None or krr_results_test is None, "Complete **exercise 5.2** first.")
     metrics_table(**{"Dummy (median)": (dummy_regressor_results_train["median"], dummy_regressor_results_test["median"]),
                      "KRR, raw features": (krr_results_train, krr_results_test)})
     return
@@ -617,8 +585,7 @@ def _(mo):
 
 
 @app.cell
-def _(krr, wait_for):
-    wait_for(not hasattr(krr, "dual_coef_"), "Complete **exercise 5.1** first.")
+def _():
     # EXERCISE 6
     res_train = {"y true": None, "y pred": None}  # fillme using the dataframe and the model prediction
     res_test = {"y true": None, "y pred": None}  # fillme using the dataframe and the model prediction
@@ -626,8 +593,7 @@ def _(krr, wait_for):
 
 
 @app.cell
-def _(parity_plot, res_test, res_train, wait_for):
-    wait_for(any(_v is None for _v in list(res_train.values()) + list(res_test.values())), "Complete **exercise 6** first.")
+def _(parity_plot, res_test, res_train):
     parity_plot(res_train, res_test, "KRR on raw features")
     return
 
@@ -688,10 +654,7 @@ def _(
     mo,
     parity_plot,
     pipe_w_scaling,
-    wait_for,
 ):
-    wait_for(pipe_w_scaling.steps[-1][1] is None or not hasattr(pipe_w_scaling.steps[-1][1], "dual_coef_"),
-             "Complete **exercise 7.1**: add the KRR step and fit `pipe_w_scaling`.")
     scaled_results_train = get_regression_metrics(pipe_w_scaling, df_train[FEATURES], df_train[TARGET])
     scaled_results_test = get_regression_metrics(pipe_w_scaling, df_test[FEATURES], df_test[TARGET])
     mo.vstack([
@@ -785,12 +748,7 @@ def _(
     param_grid,
     pipe_w_scaling,
     run_grid_search,
-    wait_for,
 ):
-    wait_for(pipe_w_scaling.steps[-1][1] is None, "Complete **exercise 7.1** first: the grid search tunes `pipe_w_scaling`.")
-    wait_for(N_FOLDS is None or any(_v is None for _v in param_grid.values()), "Complete **exercise 7.2**: fill in the grid and `N_FOLDS`.")
-    _unknown = [_k for _k in param_grid if _k not in pipe_w_scaling.get_params()]
-    wait_for(bool(_unknown), f"Unknown parameter name(s) {_unknown}. List valid names with `print(sorted(pipe_w_scaling.get_params()))`.")
     _n_fits = int(np.prod([len(_v) for _v in param_grid.values()])) * N_FOLDS
     mo.stop(not (run_grid_search.value or RUN_ALL),
             mo.md(f"Press **Run the grid search** above ({_n_fits} fits)."))
@@ -901,10 +859,7 @@ def _(
     param_grid_variance_threshold,
     pipe_variance_threshold,
     run_random_search,
-    wait_for,
 ):
-    wait_for(len(pipe_variance_threshold.steps) < 3, "Complete **exercise 8**: the pipeline needs a variance threshold, a scaling step, and a KRR step.")
-    wait_for(N_ITER is None or any(_v is None for _v in param_grid_variance_threshold.values()), "Complete **exercise 8**: fill in the grid and `N_ITER`.")
     mo.stop(not (run_random_search.value or RUN_ALL), mo.md(f"Press **Run the random search** above ({N_ITER} settings × {N_FOLDS} folds)."))
     random_variance_threshold = RandomizedSearchCV(
         pipe_variance_threshold, param_distributions=param_grid_variance_threshold, n_iter=N_ITER,
@@ -946,8 +901,7 @@ def _(NOTEBOOK_DIR):
 
 
 @app.cell
-def _(FEATURES, MODEL_FILE, df_test, grid_krr, mo, model_loaded, np, wait_for):
-    wait_for(model_loaded is None, "Complete **exercise 9** first.")
+def _(FEATURES, MODEL_FILE, df_test, grid_krr, mo, model_loaded, np):
     _same = np.allclose(model_loaded.predict(df_test[FEATURES][:20]), grid_krr.best_estimator_.predict(df_test[FEATURES][:20]))
     mo.md(f"Saved to `{MODEL_FILE.name}`. The loaded model gives the same predictions: **{_same}**.")
     return
@@ -993,10 +947,7 @@ def _(
     grid_results_train,
     metrics_table,
     np,
-    wait_for,
 ):
-    wait_for(fixed_alpha is None, "Complete **exercise 10**: choose `fixed_alpha`.")
-    wait_for(N_FOLDS is None, "Complete **exercise 7.2** first.")
     _search = GridSearchCV(
         Pipeline([("scaling", MinMaxScaler()), ("krr", KernelRidge(kernel="rbf", alpha=fixed_alpha))]),
         {"krr__gamma": np.logspace(-3, 0, 4)}, cv=N_FOLDS, scoring="neg_mean_absolute_error", n_jobs=2,
@@ -1129,17 +1080,13 @@ def _(
     df_test,
     grid_krr,
     mo,
-    np,
     permutation_importance,
     run_importance,
-    wait_for,
 ):
     mo.stop(not (run_importance.value or RUN_ALL), mo.md("Press **Calculate permutation importance** above."))
     _X = df_test[FEATURES].sample(500, random_state=RANDOM_SEED)
     permutation_results = permutation_importance(grid_krr.best_estimator_, _X, df_test.loc[_X.index, TARGET],
                                                  n_repeats=3, random_state=RANDOM_SEED)
-    wait_for(np.allclose(permutation_results.importances_mean, 0),
-             "All importances are zero: the columns were not shuffled. Check **exercise 11.1a**.")
     return (permutation_results,)
 
 
@@ -1163,8 +1110,7 @@ def _(mo):
 
 
 @app.cell
-def _(FEATURES, mo, np, permutation_results, plt, top_five, wait_for):
-    wait_for(top_five is None, "Complete **exercise 11.2** first.")
+def _(FEATURES, mo, np, permutation_results, plt, top_five):
     _order = np.argsort(permutation_results.importances_mean)[::-1][:20]
     _fig, _ax = plt.subplots(figsize=(8, 5))
     _ax.barh(np.array(FEATURES)[_order][::-1], permutation_results.importances_mean[_order][::-1],
@@ -1186,8 +1132,7 @@ def _(mo):
 
     ## 12. Report your best model
 
-    The original MolSim course ended with a Kaggle competition. Instead, add to the shared class
-    document:
+    The original MolSim course ended with a Kaggle competition. Instead, add to the class board:
 
     1. your best setting and how you chose it (cross-validated MAE, number of folds),
     2. its test MAE, compared with the median baseline,

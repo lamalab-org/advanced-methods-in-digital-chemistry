@@ -1,13 +1,24 @@
-"""Build the shared student kit from an explicit list of public resources."""
+"""Build the shared student kit from an explicit list of public resources.
+
+The kit carries update.py and a manifest (.course-kit.json) with the hash of every file and of
+every version of it published before (read from the git history of downloads/course-kit.zip).
+`uv run update.py` uses it to replace files a student has not changed and keep the ones they have.
+"""
+import datetime
+import hashlib
+import io
+import json
+import subprocess
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parents[1]
 stems = ("00-getting-started", "02-calibration-lab", "03-mof-uptake", "model-selection",
          "kernel-extrapolation")
-no_preview = ("molsim-ml",)  # exercises pause the notebook, so a recorded preview shows nothing useful
+no_preview = ("molsim-ml",)  # unfinished exercises: a recorded preview would show only errors
 files = ["pyproject.toml", ".python-version", "uv.lock", "requirements.txt",
          "scripts/check_environment.py"]
+PREFIX = "digital-chemistry-course/"
 for stem in stems:
     files += [f"notebooks/{stem}.py", f"notebooks/previews/{stem}.html"]
 files += [f"notebooks/{stem}.py" for stem in no_preview]
@@ -30,6 +41,13 @@ Then navigate to this extracted folder, where ls shows pyproject.toml:
     uv sync --locked
     uv run --locked python scripts/check_environment.py
     uv run --locked marimo edit --headless
+
+To get new notebooks and data later, run this in the same folder (no download needed):
+
+    uv run update.py
+
+It replaces files you have not changed and adds new ones. A notebook you have
+changed is kept; the new version is saved beside it with "-new" in its name.
 
 Open the complete local URL printed by marimo, including its access token.
 In the browser, choose a file in notebooks/:
@@ -77,15 +95,42 @@ are deliberately failing; finding and correcting the error is the exercise.
 """
 target = root / "downloads/course-kit.zip"
 target.parent.mkdir(exist_ok=True)
+contents = {name: (root / name).read_bytes() for name in files}
+contents["update.py"] = (root / "scripts/update.py").read_bytes()
+contents["START-HERE.txt"] = readme.encode()
+contents[".gitignore"] = b".venv/\n__marimo__/\n.env\n"
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+# Hashes of every version of every file in earlier published kits.
+published = {}
+repo = root.parent
+log = subprocess.run(["git", "log", "--format=%H", "--", "course/downloads/course-kit.zip"],
+                     cwd=repo, check=True, capture_output=True, text=True).stdout.split()
+for commit in log:
+    old = subprocess.run(["git", "show", f"{commit}:course/downloads/course-kit.zip"],
+                         cwd=repo, check=True, capture_output=True).stdout
+    with ZipFile(io.BytesIO(old)) as kit:
+        for info in kit.infolist():
+            if info.filename.startswith(PREFIX) and not info.is_dir():
+                published.setdefault(info.filename[len(PREFIX):], set()).add(sha256(kit.read(info)))
+for name, data in contents.items():
+    published.setdefault(name, set()).add(sha256(data))
+manifest = {"date": datetime.date.today().isoformat(),
+            "files": {name: sha256(data) for name, data in sorted(contents.items())},
+            "published": {name: sorted(hashes) for name, hashes in sorted(published.items())}}
+contents[".course-kit.json"] = json.dumps(manifest, indent=1).encode()
+
 with ZipFile(target, "w") as archive:
-    def add(name, data):
-        info = ZipInfo(f"digital-chemistry-course/{name}", date_time=(2026, 11, 8, 0, 0, 0))
+    for name, data in contents.items():
+        info = ZipInfo(PREFIX + name, date_time=(2026, 11, 8, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
         info.external_attr = 0o644 << 16
         archive.writestr(info, data)
-
-    for name in files:
-        add(name, (root / name).read_bytes())
-    add("START-HERE.txt", readme.encode())
-    add(".gitignore", b".venv/\n__marimo__/\n.env\n")
-print(f"Built {target.name}: {len(files) + 2} files, {target.stat().st_size:,} bytes.")
+# Also published on its own, so a kit from before update.py existed can run it from the web.
+(root / "downloads/update.py").write_bytes(contents["update.py"])
+print(f"Built {target.name}: {len(contents)} files, {target.stat().st_size:,} bytes; "
+      f"{len(log)} earlier kits in the manifest.")
