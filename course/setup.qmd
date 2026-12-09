@@ -26,7 +26,7 @@ Python executes the calculations. uv keeps the course's dependencies together. m
 
 The [glossary](glossary.qmd#computing-and-the-course-tools) explains the computing terms used below.
 
-Start with the [assistant](#set-up-the-ai-assistant), or go straight to the [debugging example](#assistant-for-debugging) if you already use one. Windows users then prepare [Ubuntu in WSL 2](#windows-wsl). The [computing basics](#computing-basics) explain what the commands in the [Python setup](#set-up-python) mean. A separate code editor is optional.
+Start with the [assistant](#set-up-the-ai-assistant), or go straight to the [debugging example](#assistant-for-debugging) if you already use one. Windows users then prepare [Ubuntu in WSL 2](#windows-wsl) and read [what runs where](#windows-what-runs-where). The [computing basics](#computing-basics) explain what the commands in the [Python setup](#set-up-python) mean. A separate code editor is optional; [VS Code](#vs-code) works with the same environment.
 
 ## Set up the AI assistant {#set-up-the-ai-assistant}
 
@@ -134,6 +134,27 @@ wsl.exe --list --verbose
 The Ubuntu row should show **VERSION 2**. If it does not, ask the instructor to help with the existing installation. From this point, enter course commands in **Ubuntu's Bash shell**. You can also select the Ubuntu profile in Windows Terminal. [WSL commands and version check](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)
 
 If WSL installation is blocked, work with a partner or ask me for help. You can still follow the examples and use Jan while we resolve the installation.
+
+### What runs where {#windows-what-runs-where}
+
+On Windows we use two systems at once. Ubuntu runs in a light virtual machine with its own files, its own programs, and its own Python. Each course tool belongs on one side:
+
+| In Windows | In Ubuntu (WSL 2) |
+|---|---|
+| The browser that shows marimo | uv, Python, the project's `.venv`, and the marimo server |
+| Jan or the university AI chat | The course folder, `~/digital-chemistry-course` |
+| The VS Code window (optional) | VS Code's terminal, Python extension, and interpreter, through the WSL extension |
+| File Explorer | The Bash shell in which you type course commands |
+
+The course needs no Python in Windows. If Windows already has Python, for example from Anaconda, leave it; the course does not use it. A command typed in PowerShell or Command Prompt runs in Windows and will not find uv or the course folder. The prompt tells you where you are: Ubuntu shows something like `name@laptop:~/digital-chemistry-course$`, PowerShell shows `PS C:\Users\...>`.
+
+Three connections link the two sides:
+
+- **Files.** File Explorer shows Ubuntu's files under **Linux → Ubuntu → home → your Linux username**; `explorer.exe .` in Ubuntu opens the current folder there. Ubuntu sees the Windows C: drive as `/mnt/c`; your Windows Downloads folder is `/mnt/c/Users/<Windows username>/Downloads`. Keep the course folder on the Ubuntu side: reading files across the boundary is much slower, and the `.venv` belongs to Ubuntu.
+- **Browser.** marimo runs in Ubuntu and prints a URL such as `http://localhost:2718?access_token=...`. WSL 2 passes `localhost` through to Windows, so the Windows browser reaches the Ubuntu server. The terminal running marimo must stay open: closing it stops the server, and the page loses its connection.
+- **Copy and paste.** In the Ubuntu terminal, copy with Ctrl+Shift+C and paste with Ctrl+Shift+V, or right-click. Ctrl+C on its own stops the running program, for example marimo.
+
+[Microsoft: working across Windows and Linux file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems); [WSL networking and localhost](https://learn.microsoft.com/en-us/windows/wsl/networking)
 
 ## Before typing commands {#computing-basics}
 
@@ -316,6 +337,25 @@ Before moving on, answer these in your own words:
 3. In automatic mode, marimo reruns the dependent prediction cell. If automatic execution is disabled, it marks dependent cells as needing to run. Either way, the notebook file and installed packages are separate from the running calculation.
 
 </details>
+
+## Optional: work in VS Code {#vs-code}
+
+The browser is all the course needs. If you prefer an editor, VS Code can open the same folder and use the same `.venv`. The only thing to get right is that VS Code uses the environment in which uv installed the packages: on Windows, that means Ubuntu.
+
+1. **Install VS Code** from [code.visualstudio.com](https://code.visualstudio.com/). On Windows, install it in Windows, not in Ubuntu, and keep **Add to PATH** ticked. Then install the **Python** extension, and on Windows the **WSL** extension. On macOS, run **Shell Command: Install 'code' command in PATH** once from the Command Palette (Cmd+Shift+P).
+2. **Open the course folder from the terminal** in which you run the course commands (on Windows: Ubuntu):
+
+    ```bash
+    cd ~/digital-chemistry-course
+    code .
+    ```
+
+    On Windows, the first run installs a small VS Code server inside Ubuntu. The lower-left corner of the window should then show **WSL: Ubuntu**. Without it, VS Code is reading the files from Windows and will not find the environment: close the window and use `code .` from Ubuntu again.
+3. **Install the extensions on the Ubuntu side.** In the Extensions view, an extension installed only in Windows shows **Install in WSL: Ubuntu**. Click it for the Python extension, and for the marimo extension if you want it.
+4. **Select the environment.** Command Palette (Ctrl+Shift+P, Cmd+Shift+P on macOS) → **Python: Select Interpreter** → `./.venv/bin/python`. If it is not listed, open VS Code's terminal (Ctrl+\`; on Windows this is Ubuntu's Bash), run `uv sync --locked`, and select again.
+5. **Run a notebook.** The simplest way: run the usual `uv run --locked marimo edit notebooks/... --headless` command in VS Code's terminal and open the printed URL in your browser, exactly as before. With the marimo extension, you can instead open the `.py` file, choose **marimo: Open as marimo notebook** from the Command Palette, and pick the `.venv` kernel at the top right (not "marimo sandbox").
+
+To check, run `uv run python -c "import sys; print(sys.executable)"` in VS Code's terminal. The path should end in `digital-chemistry-course/.venv/bin/python`; on Windows it should be a Linux path starting with `/home/`. [VS Code: developing in WSL](https://code.visualstudio.com/docs/remote/wsl); [VS Code: Python environments](https://code.visualstudio.com/docs/python/environments)
 
 ## Check an assisted calculation {#first-task-with-the-assistant}
 
