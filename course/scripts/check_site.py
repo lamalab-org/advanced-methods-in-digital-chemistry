@@ -33,6 +33,7 @@ def main():
         "sessions/2026-11-11.html",
         "lectures/03-mof-uptake.html", "activities/calibration.html",
         "lectures/model-selection.html", "notebooks/model-selection.py",
+        "sessions/2026-12-09.html", "notebooks/molsim-ml.py", "notebooks/kernel-extrapolation.py",
         "notebooks/previews/model-selection.html",
         "downloads/course-kit.zip",
         "notebooks/00-getting-started.py", "notebooks/02-calibration-lab.py",

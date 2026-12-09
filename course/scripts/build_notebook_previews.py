@@ -13,6 +13,8 @@ root = Path(__file__).resolve().parents[1]
 output = root / "notebooks/previews"
 output.mkdir(exist_ok=True)
 for notebook in sorted((root / "notebooks").glob("*.py")):
+    if notebook.stem == "molsim-ml":  # exercises pause the notebook; a preview would show only the first prompt
+        continue
     command = [sys.executable, "-m", "marimo", "export", "html", str(notebook),
                "--output", str(output / (notebook.stem + ".html")), "--force"]
     if notebook.stem == "03-mof-uptake":

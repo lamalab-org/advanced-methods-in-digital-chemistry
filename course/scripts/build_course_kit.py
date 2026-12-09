@@ -5,11 +5,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 stems = ("00-getting-started", "02-calibration-lab", "03-mof-uptake", "model-selection",
          "kernel-extrapolation")
+no_preview = ("molsim-ml",)  # exercises pause the notebook, so a recorded preview shows nothing useful
 files = ["pyproject.toml", ".python-version", "uv.lock", "requirements.txt",
          "scripts/check_environment.py"]
 for stem in stems:
     files += [f"notebooks/{stem}.py", f"notebooks/previews/{stem}.html"]
-files += [str(p.relative_to(root)) for p in sorted((root / "data/mof-uptake").iterdir()) if p.is_file()]
+files += [f"notebooks/{stem}.py" for stem in no_preview]
+for folder in ("data/mof-uptake", "data/mof-molsim", "notebooks/assets/molsim"):
+    files += [str(p.relative_to(root)) for p in sorted((root / folder).iterdir()) if p.is_file()]
 files += [f"practicals/cli-assistant/{name}" for name in
           ("README.md", "score.py", "check_score.py", "digital-chemistry.config.toml")]
 readme = """Advanced Methods in Digital Chemistry: course kit
@@ -36,6 +39,7 @@ In the browser, choose a file in notebooks/:
     03-mof-uptake.py        predicting simulated MOF gas uptake
     model-selection.py     bias, variance, regularisation, cross-validation
     kernel-extrapolation.py   kernels and predictions outside the data
+    molsim-ml.py           practical: CO2 uptake in 17,379 MOFs (kernel ridge)
 
 To open a particular notebook directly, for example:
 
@@ -64,8 +68,8 @@ checking the final-test box. Once seen, test results cannot be made unseen;
 later model changes are exploratory.
 
 The MOF targets are simulated CO2 uptakes, not experimental measurements.
-Read data/mof-uptake/README.md for units, provenance, evaluation scope, and
-the retained source notice. The other notebooks use teaching/simulated data.
+Read data/mof-uptake/README.md and data/mof-molsim/README.md for units,
+provenance, evaluation scope, and the retained source notice. The other notebooks use teaching/simulated data.
 
 The optional terminal-assistant exercise is in practicals/cli-assistant/.
 Open a terminal in that subfolder and follow its README. Two initial checks

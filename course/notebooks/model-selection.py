@@ -28,8 +28,9 @@ def _(mo):
     Keep track of what changes in each experiment: the fitted model, the
     observations used to evaluate it, or the population those observations describe.
 
-    Allow **12 minutes** to compare fits, **8 minutes** to trace validation,
-    and **10 minutes** to examine a frozen model's test error. The expandable
+    Allow **10 minutes** to compare fits, **10 minutes** to trace validation
+    and write a short cross-validation loop, and **8 minutes** to examine a
+    frozen model's test error. The expandable
     calculations are there if you want to follow a detail; they are not extra
     tasks to finish. Leave with an explanation of one comparison.
 
@@ -268,11 +269,8 @@ def _(mo):
     same five splits. Changing the assignment is still development work; do
     not search for a split that makes a preferred model win.
 
-    After tracing one fold, make one small code change: find
-    `for _degree in (1, 5, 15):` and include degree 3 in that tuple.
-    Keep the folds fixed. Explain why this is a legitimate development
-    comparison, and why choosing by final test scores would be different.
-    Do this in place of trying further random seeds, not as another task.
+    After tracing one fold, read the table, then write the same
+    calculation yourself in the exercise below it.
     """)
     return
 
@@ -358,6 +356,92 @@ def _(chosen, cv_results, baseline_cv_errors, mo, np):
     automatically a confidence interval. Changing the seed reorganises the
     same 60 measurements; it does not provide 60 new ones.
     """)])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Your turn: write the cross-validation loop (about 6 minutes)
+
+    The table above was computed for you. Now write the same calculation
+    yourself. Complete `cross_validation_mse` in the next cell. For each fold,
+    fit **only on that fold's training rows**, predict its validation rows,
+    and record their mean squared error. Return the mean of the five errors.
+
+    The check below compares your function with the table. Once it agrees,
+    it uses **your** function to draw a validation curve for degrees 1 to 12.
+    """)
+    return
+
+
+@app.cell
+def _(development_x, development_y, folds, new_model, np):
+    def cross_validation_mse(degree, penalty):
+        fold_errors = []
+        for train, validation in folds:
+            model = new_model(degree, penalty, len(train))
+            # 1. Fit the model on the training rows of this fold only:
+            #    development_x[train, None] and development_y[train]
+            # 2. Predict the validation rows: development_x[validation, None]
+            # 3. Append the mean squared error on the validation rows to fold_errors
+            ...
+        return None  # replace with the mean of fold_errors
+
+    return (cross_validation_mse,)
+
+
+@app.cell
+def _(cross_validation_mse, development_x, development_y, folds, mo, new_model, np, plt):
+    def _reference(degree, penalty, leak=False):
+        _errors = []
+        for _t, _v in folds:
+            _rows = slice(None) if leak else _t
+            _m = new_model(degree, penalty, len(_t)).fit(development_x[_rows, None], development_y[_rows])
+            _errors.append(np.mean((_m.predict(development_x[_v, None]) - development_y[_v])**2))
+        return float(np.mean(_errors))
+
+    _solution = mo.accordion({"Show one solution (try first)": mo.md("\n".join([
+        "```python",
+        "def cross_validation_mse(degree, penalty):",
+        "    fold_errors = []",
+        "    for train, validation in folds:",
+        "        model = new_model(degree, penalty, len(train))",
+        "        model.fit(development_x[train, None], development_y[train])",
+        "        predicted = model.predict(development_x[validation, None])",
+        "        fold_errors.append(np.mean((predicted - development_y[validation])**2))",
+        "    return np.mean(fold_errors)",
+        "```"]))})
+    _cases = [(1, 0.0), (5, 0.0), (15, 0.0), (5, 0.001)]
+    _first = cross_validation_mse(5, 0.0)
+    if _first is None:
+        _out = mo.callout(mo.md("**Not done yet.** Complete the three steps in the cell above and replace `return None`."), kind="neutral")
+    else:
+        try:
+            _yours = [float(np.squeeze(cross_validation_mse(_d, _p))) for _d, _p in _cases]
+        except (TypeError, ValueError):
+            _yours = None
+        if _yours is None:
+            _out = mo.callout(mo.md("Your function should return **one number**: the mean of the five fold errors."), kind="warn")
+        elif all(np.isclose(_y, _reference(_d, _p), rtol=1e-6) for _y, (_d, _p) in zip(_yours, _cases)):
+            _degrees = list(range(1, 13))
+            _fig, _ax = plt.subplots(figsize=(7, 3.4))
+            for _p, _col in [(0.0, "#842c43"), (0.001, "#186d74")]:
+                _ax.plot(_degrees, [cross_validation_mse(_d, _p) for _d in _degrees], "o-", color=_col, label=f"lambda = {_p:g}")
+            _ax.set(yscale="log", xlabel="Polynomial degree", ylabel="Mean validation MSE", title="Your cross-validation curve")
+            _ax.legend(fontsize=8); _fig.tight_layout(); plt.close(_fig)
+            _out = mo.vstack([mo.callout(mo.md("**Correct:** your function reproduces the table."), kind="success"), _fig,
+                              mo.md("Which degree would you choose? Is the lowest point clearly better than its neighbours, "
+                                    "given how much the five fold errors vary? Why is this still development evidence, "
+                                    "and why would choosing by test scores be different?")])
+        elif np.isclose(_yours[2], _reference(15, 0.0, leak=True), rtol=1e-6):
+            _out = mo.callout(mo.md("**Not yet.** Your degree-15 score is suspiciously low: the model seems to be fitted on **all** rows, "
+                                    "including the validation rows it is then scored on. Fit with `[train]` only."), kind="warn")
+        else:
+            _out = mo.callout(mo.md(f"**Not yet.** For degree 5 without a penalty you return {_yours[1]:.6f}; the table gives "
+                                    f"{_reference(5, 0.0):.6f}. Check that you predict the **validation** rows and compare "
+                                    "with `development_y[validation]`, then average over the five folds."), kind="warn")
+    mo.vstack([_out, _solution])
     return
 
 

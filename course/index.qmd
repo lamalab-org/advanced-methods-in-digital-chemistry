@@ -7,7 +7,7 @@ Scientific questions, small models, and the evidence behind predictions. A pract
 
 ## Next class: 9 December
 
-**12:00–16:00.** How do we choose a model, and what can its test error tell us? We fit, compare and assess models of an interaction energy, then ask what happens outside the observations, how neural networks learn features, and how language models predict text. Two short notebook practicals in pairs. Bring your laptop and charger. **Room: CEEC II, ground floor.**
+**12:00–16:00.** How do we choose a model, and what can its test error tell us? Following the MolSim lecture, we go from descriptors and baselines through cross-validation to kernel ridge regression, then run the complete workflow in an 85-minute practical: predicting CO₂ uptake in 17,379 MOFs, in pairs. Bring your laptop and charger. **Room: CEEC II, ground floor.**
 
 **[Open the class page](sessions/2026-12-09.qmd)** · [Slides (PDF)](downloads/9-december-statistical-learning.pdf) · [Course kit](downloads/course-kit.zip)
 
