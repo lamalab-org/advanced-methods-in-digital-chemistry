@@ -5,7 +5,7 @@ toc: false
 
 **Wednesday, 9 December 2026 · 12:00–16:00 · CEEC II, ground floor**
 
-How do we choose between models, and what does a test error actually tell us? We follow one complete project, as in the MolSim lecture: describing a metal–organic framework with numbers, setting a test set aside, comparing with a baseline, fitting and regularising, choosing settings by cross-validation, kernel ridge regression, and asking which descriptors a model uses. After the break you run the whole workflow yourself on 17,379 MOFs.
+How do we choose between models, and what does a test error actually tell us? We follow one complete project, as in the MolSim lecture: describing a metal–organic framework with numbers, setting a test set aside, comparing with a baseline, fitting and regularising, telling parameters from hyperparameters, choosing hyperparameters by cross-validation instead of on the test set, kernel ridge regression, and asking which descriptors a model uses. After the break you run the whole workflow yourself on 17,379 MOFs.
 
 ## Before class
 
@@ -17,13 +17,13 @@ How do we choose between models, and what does a test error actually tell us? We
 
 | Time | What we will do |
 |---|---|
-| 12:00–12:15 | Where we are; what makes a descriptor good; describing a MOF |
-| 12:15–12:45 | Test sets and baselines; fitting, bias and variance, regularisation |
-| 12:45–13:15 | Cross-validation, with a short demonstration; a test error is an estimate |
-| 13:15–13:50 | Predicting from similarity: nearest neighbours, kernels, kernel ridge regression, extrapolation |
-| 13:50–14:05 | Which descriptors does the model use? Many descriptors |
-| 14:05–14:15 | Break: open the practical notebook |
-| 14:15–15:40 | **Practical in pairs:** predict CO₂ uptake in MOFs |
+| 12:00–12:14 | Where we are; what makes a descriptor good; describing a MOF |
+| 12:14–12:49 | Setting a test set aside; baselines; fitting, bias and variance, regularisation |
+| 12:49–13:27 | Parameters and hyperparameters; why the test set cannot choose; cross-validation, with a short demonstration; a test error is an estimate |
+| 13:27–13:57 | Predicting from similarity: nearest neighbours, kernels, kernel ridge regression, extrapolation |
+| 13:57–14:10 | Which descriptors does the model use? Many descriptors |
+| 14:10–14:20 | Break: open the practical notebook |
+| 14:20–15:40 | **Practical in pairs:** predict CO₂ uptake in MOFs |
 | 15:40–16:00 | What the practical showed; planning an evaluation for a new chemical problem; feedback |
 
 The timing is a guide; we will adjust to questions and progress. Neural networks and language models open the next meeting.
