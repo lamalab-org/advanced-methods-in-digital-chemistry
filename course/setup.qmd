@@ -234,7 +234,7 @@ uv --version
 
 ### 2. Get the supplied project {#get-the-supplied-project}
 
-Download and extract the [course kit](downloads/course-kit.zip). The `digital-chemistry-course` folder contains `pyproject.toml`, `uv.lock`, all five notebooks, their recorded previews, the MOF data, and a short check script. Use this same folder for later classes.
+Download and extract the [course kit](downloads/course-kit.zip). The `digital-chemistry-course` folder contains `pyproject.toml`, `uv.lock`, all six notebooks, recorded previews, the MOF data, and a short check script. Use this same folder for later classes.
 
 **Windows with WSL:** extract the ZIP using Windows File Explorer. Then, in Ubuntu, open your Linux home folder in File Explorer:
 

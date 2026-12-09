@@ -5,59 +5,60 @@ toc: false
 
 **Wednesday, 9 December 2026 · 12:00–16:00 · CEEC II, ground floor**
 
-How do we choose between models, and what does a test error actually tell us? We continue with the interaction-energy example, then ask what a model can claim for cases unlike any observation, how neural networks learn their own features, and how a language model predicts text. Two short practicals in pairs turn each part into a decision you make yourself.
+How do we choose between models, and what does a test error actually tell us? We follow one complete project, as in the MolSim lecture: describing a metal–organic framework with numbers, setting a test set aside, comparing with a baseline, fitting and regularising, choosing settings by cross-validation, kernel ridge regression, and asking which descriptors a model uses. After the break you run the whole workflow yourself on 17,379 MOFs.
 
 ## Before class
 
 - Download the **[slides (PDF)](../downloads/9-december-statistical-learning.pdf)**. Most pages state their takeaway in one line, and the footer shows which step of the modelling workflow it belongs to.
-- Download and extract the updated **[course kit](../downloads/course-kit.zip)** again: it now contains both practical notebooks. In the extracted `digital-chemistry-course` folder, run `uv sync --locked` once.
+- Download and extract the updated **[course kit](../downloads/course-kit.zip)** again: it now contains the MOF practical and its data. In the extracted `digital-chemistry-course` folder, run `uv sync --locked` once.
 - Optional: keep the two-page [Before trusting a score](../downloads/before-trusting-a-score.pdf) beside your project ideas.
 
 ## Plan for the day
 
 | Time | What we will do |
 |---|---|
-| 12:00–12:10 | Where we are: the steps from a question to a claim |
-| 12:10–12:50 | Fitting choices, bias and variance, regularisation, baselines, and cross-validation |
-| 12:50–13:20 | **Practical 1:** choose a model and explain the choice |
-| 13:20–13:35 | A test error is an estimate |
-| 13:35–13:45 | Break |
-| 13:45–14:05 | New chemical cases: nearest neighbours, kernels, and extrapolation |
-| 14:05–14:30 | **Practical 2:** what happens outside the sampled data? |
-| 14:30–15:00 | Neural networks: learned features, log loss, and training |
-| 15:00–15:20 | Before trusting a score; planning an evaluation for a new chemical problem |
-| 15:20–15:40 | How a large language model predicts text |
-| 15:40–16:00 | Questions and feedback |
+| 12:00–12:15 | Where we are; what makes a descriptor good; describing a MOF |
+| 12:15–12:45 | Test sets and baselines; fitting, bias and variance, regularisation |
+| 12:45–13:15 | Cross-validation, with a short demonstration; a test error is an estimate |
+| 13:15–13:50 | Predicting from similarity: nearest neighbours, kernels, kernel ridge regression, extrapolation |
+| 13:50–14:05 | Which descriptors does the model use? Many descriptors |
+| 14:05–14:15 | Break: open the practical notebook |
+| 14:15–15:40 | **Practical in pairs:** predict CO₂ uptake in MOFs |
+| 15:40–16:00 | What the practical showed; planning an evaluation for a new chemical problem; feedback |
 
-The timing is a guide; we will adjust to questions and progress.
+The timing is a guide; we will adjust to questions and progress. Neural networks and language models open the next meeting.
 
-## Practical 1: choose a model {#practical-1}
+## Practical: predict CO₂ uptake in MOFs {#practical}
 
 From the extracted course folder:
+
+```bash
+uv run --locked marimo edit notebooks/molsim-ml.py --headless
+```
+
+Open the complete local URL printed in the terminal. Work in pairs. The notebook is adapted from the MolSim practical by Moosavi and Jablonka: 17,379 MOFs, 8 pore-geometry descriptors and 156 revised autocorrelation functions (RACs), and the computed CO₂ uptake at 298 K and 16 bar.
+
+1. **Core (sections 1–7):** load the data, split with stratification, look at correlations, compare with mean and median baselines, fit kernel ridge regression, read parity plots, then scale the descriptors and choose α and γ by cross-validated grid search.
+2. **If time allows (sections 8–11):** a variance threshold, saving the model, regularisation, and permutation importance.
+3. **Report (section 12):** add your setting, its cross-validated MAE, and its test MAE to the shared class document.
+
+Complete each `# fillme`. A cell that is waiting names the exercise to complete first. The searches start with a button. Keep the training set at or below 5,000 MOFs: kernel ridge regression stores a matrix with one row and one column per training material.
+
+## Demonstrations to repeat after class
+
+The two short demonstrations from the lecture are notebooks you can run yourself. Each now ends with an optional coding exercise.
 
 ```bash
 uv run --locked marimo edit notebooks/model-selection.py --headless
 ```
 
-Open the complete local URL printed in the terminal. Work in pairs and predict before you change a control.
-
-1. Compare polynomial degrees 1, 5, and 15. Predict, then reveal the observations excluded from fitting. Keep degree 15 and vary the penalty.
-2. Trace one cross-validation fold, compare against the constant baseline, and justify the selected setting.
-3. Use the separate frozen example model: compare 20 with 200 test observations, change the sample seed, then try the short-distance population. Which change affects the model, the estimate, or the question?
-
-The [model-selection notes](../lectures/model-selection.qmd) explain the ideas in more detail. [Recorded preview](../notebooks/previews/model-selection.html) if you cannot run the notebook.
-
-## Practical 2: what happens outside the data? {#practical-2}
+Compare degrees and penalties, trace cross-validation, and write the cross-validation loop yourself. [Model-selection notes](../lectures/model-selection.qmd) · [recorded preview](../notebooks/previews/model-selection.html)
 
 ```bash
 uv run --locked marimo edit notebooks/kernel-extrapolation.py --headless
 ```
 
-1. Move the query from the sampled interval into the missing short-distance region. Which observations are similar to it?
-2. Change the kernel length scale. Then add one observation at s = 0.90.
-3. Compare with the fitted physical basis. Which change supplied new evidence, and which a different assumption?
-
-[Recorded preview](../notebooks/previews/kernel-extrapolation.html)
+Move the query outside the data, change the length scale, add an observation, compare with a physical basis, and write a nearest-neighbour predictor. [Recorded preview](../notebooks/previews/kernel-extrapolation.html)
 
 ## Project ideas and feedback
 

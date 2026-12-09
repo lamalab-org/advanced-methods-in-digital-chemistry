@@ -47,7 +47,7 @@ The guide includes a named Codex CLI profile for Blablador, based on Jülich's g
 - Edit the marimo notebooks directly in `notebooks/*.py`. `scripts/build_calibration.py` regenerates only the independent browser activity and its shared data.
 - `scripts/build_mof_lab.py` checks the supplied data hash. Its optional `--source PATH_TO_ML_MOLSIM` argument rebuilds the subset from the pinned upstream revision. It does not overwrite the notebook.
 - Check notebook structure with `uv run --locked marimo check notebooks/*.py`. Execute and refresh the recorded HTML previews with `uv run --locked python scripts/build_notebook_previews.py`. This deliberately includes test results in the MOF preview; the live notebook waits for its test checkbox. Inspect the outputs and try the interactive controls before publishing. Refresh the MOF plot images under `assets/` if their underlying results change.
-- Rebuild the single course download after changing its inputs: `uv run --locked python scripts/build_course_kit.py`. It includes all five notebooks, their previews, data and notices, environment files, the check script, and only the four named terminal-exercise files.
+- Rebuild the single course download after changing its inputs: `uv run --locked python scripts/build_course_kit.py`. It includes all six notebooks, the previews of five (the MOF practical pauses at its exercises), data and notices, environment files, the check script, and only the four named terminal-exercise files.
 - After an intentional dependency update, refresh the pinned fallback with `uv export --locked --format requirements-txt --no-hashes --no-dev --no-emit-project --output-file requirements.txt`.
 
 Build and validate from this directory:

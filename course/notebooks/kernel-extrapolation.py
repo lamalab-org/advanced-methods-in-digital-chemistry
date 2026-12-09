@@ -111,6 +111,85 @@ def _(contributions, energy, grid, mo, np, physical, physical_prediction, plt,
 
 
 @app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Your turn: predict from the nearest neighbours (about 5 minutes)
+
+    Before kernels, we predicted with **k nearest neighbours**: take the $k$
+    training separations closest to the query and average their energies,
+    $\hat u(s)=\frac1k\sum_{i\in N_k(s)}u_i$. Complete `knn_predict` in the next
+    cell. The check below tests it and then draws your model next to the
+    kernel fit. Predict first: what will it do outside the training data?
+    """)
+    return
+
+
+@app.cell
+def _(np):
+    def knn_predict(query, train_s, train_u, k=3):
+        distances = np.abs(train_s - query)
+        # 1. Find the indices of the k smallest distances (hint: np.argsort)
+        # 2. Return the mean of train_u at those indices
+        return None
+
+    return (knn_predict,)
+
+
+@app.cell
+def _(mo):
+    neighbours = mo.ui.slider(1, 10, value=3, step=1, show_value=True, label="Number of neighbours k")
+    neighbours
+    return (neighbours,)
+
+
+@app.cell
+def _(energy, grid, knn_predict, mo, neighbours, np, plt, prediction, query, train_s, train_u):
+    def _reference(q, k):
+        return float(np.mean(train_u[np.argsort(np.abs(train_s - q))[:k]]))
+
+    _solution = mo.accordion({"Show one solution (try first)": mo.md("\n".join([
+        "```python",
+        "def knn_predict(query, train_s, train_u, k=3):",
+        "    distances = np.abs(train_s - query)",
+        "    nearest = np.argsort(distances)[:k]",
+        "    return np.mean(train_u[nearest])",
+        "```"]))})
+    _tests = [(0.40, 3), (1.23, 3), (1.50, 1), (2.10, 4)]
+    if knn_predict(1.5, train_s, train_u, 3) is None:
+        _out = mo.callout(mo.md("**Not done yet.** Complete the two steps in the cell above and replace `return None`."), kind="neutral")
+    else:
+        try:
+            _yours = [float(np.squeeze(knn_predict(_q, train_s, train_u, _k))) for _q, _k in _tests]
+        except (TypeError, ValueError):
+            _yours = None
+        if _yours is None:
+            _out = mo.callout(mo.md("Your function should return **one number**: the mean energy of the k nearest observations."), kind="warn")
+        elif not all(np.isclose(_y, _reference(_q, _k)) for _y, (_q, _k) in zip(_yours, _tests)):
+            _near = np.sort(train_s[np.argsort(np.abs(train_s - 1.23))[:3]])
+            _out = mo.callout(mo.md(f"**Not yet.** At s = 1.23 with k = 3 you return {_yours[1]:.4f}. The three nearest training "
+                                    f"separations are {', '.join(f'{v:.3f}' for v in _near)}: average **their energies**, "
+                                    "not the distances or the separations."), kind="warn")
+        else:
+            _k = neighbours.value
+            _knn = [knn_predict(_s, train_s, train_u, _k) for _s in grid]
+            _fig, _ax = plt.subplots(figsize=(8, 3.8))
+            _ax.plot(grid, energy(grid), '--', color='#17252f', label='LJ reference')
+            _ax.plot(grid, prediction, color='#842c43', label='RBF kernel fit')
+            _ax.plot(grid, _knn, color='#186d74', lw=2, label=f'Your kNN, k = {_k}')
+            _ax.scatter(train_s, train_u, color='#17252f', s=18, zorder=3)
+            _ax.axvline(query.value, color='#52616b', ls=':')
+            _ax.set(xlim=(.2, 2.2), ylim=(-2, 35), xlabel=r'Separation $s=r/\sigma$', ylabel=r'Energy $u=U/\epsilon$')
+            _ax.legend(fontsize=8, loc='upper right'); _fig.tight_layout(); plt.close(_fig)
+            _out = mo.vstack([mo.callout(mo.md("**Correct:** your function passes the checks."), kind="success"), _fig, mo.md(
+                f"At the query **s = {query.value:.2f}**: your kNN predicts **{knn_predict(query.value, train_s, train_u, _k):.3f}**, "
+                f"the kernel **{float(np.interp(query.value, grid, prediction)):.3f}**, the reference **{float(energy(query.value)):.3f}**.\n\n"
+                "Why does the kNN curve move in steps? What does it predict everywhere to the left of the data, "
+                "and what does the kernel predict there? Both are assumptions about unobserved separations: name each one.")])
+    mo.vstack([_out, _solution])
+    return
+
+
+@app.cell(hide_code=True)
 def _(delta, mo, physical_weights):
     mo.md(rf"""
     ## What did we assume?
