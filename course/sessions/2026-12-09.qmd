@@ -45,7 +45,7 @@ Open the complete local URL printed in the terminal. Work in pairs. The notebook
 
 1. **Core (sections 1–7):** load the data, split with stratification, look at correlations, compare with mean and median baselines, fit kernel ridge regression, read parity plots, then scale the descriptors and choose α and γ by cross-validated grid search.
 2. **If time allows (sections 8–11):** a variance threshold, saving the model, regularisation, and permutation importance.
-3. **Report (section 12):** add your setting, its cross-validated MAE, and its test MAE to the shared class document.
+3. **Report (section 12):** add your setting, its cross-validated MAE, and its test MAE to the [class board](https://miro.com/app/board/uXjVEEotT-I=/?share_link_id=977063778292).
 
 Complete each `# fillme`. A cell that is waiting names the exercise to complete first. The searches start with a button. Keep the training set at or below 5,000 MOFs: kernel ridge regression stores a matrix with one row and one column per training material.
 
@@ -67,4 +67,4 @@ Move the query outside the data, change the length scale, add an observation, co
 
 ## Project ideas and feedback
 
-Keep one question in mind during the day: something you would like to predict or understand, ideally with data you have. At the end, write it into the project-ideas sheet with four short answers: what you would predict from which inputs, what must be new for the model, which simple baseline it must beat, and what you would check first. A rough idea is enough; **we discuss the ideas tomorrow**. Before leaving, **please give me feedback**: what was clear, what was confusing, and how did the pace feel? Tell me in class or by email.
+Keep an idea for your own project in mind during the day. It does not have to be a prediction: optimising a synthesis, choosing the next experiment, or exploring a dataset are all fine, and it can still be fuzzy. At the end, sketch it on the [class board](https://miro.com/app/board/uXjVEEotT-I=/?share_link_id=977063778292) with four short answers: what you would like to find out, predict, or optimise; which data or experiments you could use; what would count as success, compared with what; and what you would check first. **We discuss the ideas tomorrow.** Before leaving, **please give me feedback**: what was clear, what was confusing, and how did the pace feel? Tell me in class or by email.
